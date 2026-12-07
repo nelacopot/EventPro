@@ -70,6 +70,17 @@ Ne urejaj generiranih map: `dist/`, `coverage/`, `node_modules/`, `uploads/`.
 - `docs/06-wireframes.md`, `docs/wireframes/*.svg` – pred delom na UI.
 - `docs/specs/<nnn>-<funkcionalnost>/` – specifikacije, plani in naloge za nove funkcionalnosti.
 
+## Pred pisanjem nove funkcionalnosti
+
+- **Najprej preveri, ali je funkcionalnost (ali njen del) že implementirana.** Dokumentacija
+  (`docs/05-…`) ne pove, kaj je že v kodi; del zgodbe lahko že obstaja v backendu ali frontendu.
+- Preveri z iskanjem po kodi (ključne besede, endpointi v `backend/src/routes/`, strani v
+  `frontend/src/pages/`, servisi v `frontend/src/services/`) in po `docs/specs/`.
+- V `spec.md` ali opisu naloge zapiši, kaj že obstaja, kaj manjka in kaj boš spremenil.
+  Ne piši podvojene logike; obstoječo razširi ali preoblikuj.
+- Če je zgodba v celoti že implementirana, ustavi se in to sporoči uporabniku, namesto da jo
+  ponovno implementiraš.
+
 ## Konvencije kodiranja
 
 - TypeScript povsod, ES moduli (`"type": "module"`). V backendu lokalni importi s
