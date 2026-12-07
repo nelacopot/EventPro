@@ -14,8 +14,6 @@ Ob spremembah na veji `main` in ob pull requestih GitHub Actions izvede tri faze
 
 Frontend se po uspešnem `lint`, `test` in `build` na veji `main` objavi na GitHub Pages iz artefakta `eventpro-frontend`. Backend ostaja na Renderju; URL API-ja je nastavljen ob gradnji frontenda na `https://eventpro-jtk0.onrender.com`.
 
-Za GitHub Pages v repozitoriju odprite **Settings → Pages** in kot vir izberite **GitHub Actions**. Job uporablja okolje `production`; v **Settings → Environments** ga lahko ustvarite vnaprej. Za objavo na GitHub Pages se uporabi vgrajeni `GITHUB_TOKEN`, zato skrivnost za deploy ni potrebna.
-
 ## Opis
 
 EventPro je spletna aplikacija za organizacijo konferenc, seminarjev in delavnic. Organizatorjem omogoča upravljanje konferenc, predavateljem oddajo predlogov predavanj, udeležencem pa prijavo na konference, rezervacijo sedežev in upravljanje osebnega urnika.
