@@ -12,7 +12,9 @@ Ob spremembah na veji `main` in ob pull requestih GitHub Actions izvede tri faze
 2. **Test:** zažene teste frontenda in backenda ter shrani poročila o pokritosti.
 3. **Build:** zgradi frontend in backend ter ustvari Prisma Client.
 
-Render je povezan z repozitorijem in po uspešni objavi sprememb na `main` samodejno zgradi ter objavi aplikacijo.
+Frontend se po uspešnem `lint`, `test` in `build` na veji `main` objavi na GitHub Pages iz artefakta `eventpro-frontend`. Backend ostaja na Renderju; URL API-ja je nastavljen ob gradnji frontenda na `https://eventpro-jtk0.onrender.com`.
+
+Za GitHub Pages v repozitoriju odprite **Settings → Pages** in kot vir izberite **GitHub Actions**. Job uporablja okolje `production`; v **Settings → Environments** ga lahko ustvarite vnaprej. Za objavo na GitHub Pages se uporabi vgrajeni `GITHUB_TOKEN`, zato skrivnost za deploy ni potrebna.
 
 ## Opis
 
