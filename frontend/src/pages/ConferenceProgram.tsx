@@ -22,6 +22,12 @@ import {
   reserveTalk,
   cancelReservation,
 } from "../services/reservations";
+import {
+  filterProgramTalks,
+  hasActiveProgramFilters,
+  programDayOptions,
+  programSpeakerOptions,
+} from "../services/filters";
 
 function formatDay(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -60,6 +66,8 @@ export default function ConferenceProgram() {
   const [busyTalkId, setBusyTalkId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [dayFilter, setDayFilter] = useState("");
+  const [speakerFilter, setSpeakerFilter] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -147,14 +155,33 @@ export default function ConferenceProgram() {
     }
   }
 
+  const dayOptions = useMemo(
+    () => (program ? programDayOptions(program.talks) : []),
+    [program]
+  );
+
+  const speakerOptions = useMemo(
+    () => (program ? programSpeakerOptions(program.talks) : []),
+    [program]
+  );
+
+  const filters = { day: dayFilter, speakerId: speakerFilter };
+  const filtersActive = hasActiveProgramFilters(filters);
+
+  function resetFilters() {
+    setDayFilter("");
+    setSpeakerFilter("");
+  }
+
   const groupedTalks = useMemo(() => {
     if (!program) return [];
 
     const groups = new Map<string, ScheduledTalk[]>();
 
-    for (const talk of program.talks) {
-      if (!talk.startsAt || !talk.endsAt) continue;
-
+    for (const talk of filterProgramTalks(program.talks, {
+      day: dayFilter,
+      speakerId: speakerFilter,
+    })) {
       const key = dayKey(talk.startsAt);
       const existing = groups.get(key) ?? [];
 
@@ -172,7 +199,9 @@ export default function ConferenceProgram() {
             new Date(b.startsAt!).getTime()
         ),
       }));
-  }, [program]);
+  }, [program, dayFilter, speakerFilter]);
+
+  const hasScheduledTalks = dayOptions.length > 0;
 
   return (
     <div className="workspace-page">
@@ -245,7 +274,66 @@ export default function ConferenceProgram() {
             </div>
           )}
 
-          {groupedTalks.length === 0 ? (
+          {hasScheduledTalks && (
+            <div className="program-filters">
+              <label>
+                <CalendarDays size={16} aria-hidden="true" />
+                <select
+                  aria-label="Filter by day"
+                  value={dayFilter}
+                  onChange={(event) => setDayFilter(event.target.value)}
+                >
+                  <option value="">All days</option>
+                  {dayOptions.map((day) => (
+                    <option key={day} value={day}>
+                      {formatDay(`${day}T12:00:00`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <Mic2 size={16} aria-hidden="true" />
+                <select
+                  aria-label="Filter by speaker"
+                  value={speakerFilter}
+                  onChange={(event) => setSpeakerFilter(event.target.value)}
+                >
+                  <option value="">All speakers</option>
+                  {speakerOptions.map((speaker) => (
+                    <option key={speaker.id} value={speaker.id}>
+                      {speaker.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {filtersActive && (
+                <button
+                  type="button"
+                  className="schedule-secondary-button"
+                  onClick={resetFilters}
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {groupedTalks.length === 0 && hasScheduledTalks ? (
+            <div className="schedule-empty">
+              <CalendarDays size={32} />
+              <h3>No results found</h3>
+              <p>No sessions match the selected day and speaker.</p>
+              <button
+                type="button"
+                className="schedule-secondary-button"
+                onClick={resetFilters}
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : groupedTalks.length === 0 ? (
             <div className="schedule-empty">
               <CalendarDays size={32} />
               <h3>Program coming soon</h3>
