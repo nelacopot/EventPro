@@ -132,3 +132,12 @@ Nastavljeno v `.claude/settings.json`; skripte v `.claude/hooks/`.
     `git reset --hard`, `git clean`, `prisma migrate reset`, `printenv`, `curl`, `wget`.
 - Omejitev ne obhajaj (npr. z drugim ukazom ali skripto). Če je blokirana akcija res potrebna,
   ustavi se in prosi uporabnika, naj jo izvede ali izrecno potrdi.
+
+## MCP strežniki (`.mcp.json`)
+
+- **postgres** – samo branje (read-only transakcije) lokalne baze iz `compose.yaml`. Uporabi ga
+  za pregled sheme in podatkov pri razvoju/razhroščevanju, namesto da bi bral `.env`.
+  Povezava iz okoljske spremenljivke `EVENTPRO_MCP_DATABASE_URL`. Pisanje v bazo samo prek kode/Prisme.
+- **github** – issueji, PR-ji, CI statusi repozitorija. Token iz `GITHUB_PERSONAL_ACCESS_TOKEN`.
+  Ustvarjanje/komentiranje PR-jev in issuejev samo po potrditvi uporabnika.
+- Tokenov in gesel nikoli ne zapisuj v `.mcp.json` ali drugo datoteko v repozitoriju.
