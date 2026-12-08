@@ -32,7 +32,7 @@ User(speaker) 1-N Talk; Room 1-N Talk; Talk 1-N TalkReservation / WaitlistEntry;
 export const API_REFERENCE_MARKDOWN = `# EventPro REST API (what the MCP tools call)
 
 Base URL: EVENTPRO_API_URL (default http://localhost:3001). Errors are JSON \`{ "message": "..." }\`.
-Protected routes need \`Authorization: Bearer <token>\`; the token comes from POST /api/auth/login.
+Protected routes need \`Authorization: Bearer <token>\`; the token comes from POST /api/auth/login. The MCP server logs in by itself with the agent account from EVENTPRO_EMAIL / EVENTPRO_PASSWORD.
 
 | Tool | Method and path | Role |
 |---|---|---|

@@ -37,7 +37,7 @@ export function registerTools(server: McpServer, api: ApiClient): void {
       title: "Log in to EventPro",
       description:
         "Authenticate with e-mail and password and keep the session token in memory for later tool calls. "
-        + "Needed by every tool marked 'requires login'. Not needed when EVENTPRO_TOKEN is set.",
+        + "Normally not needed: when EVENTPRO_EMAIL and EVENTPRO_PASSWORD are set the server logs in by itself. Use it to switch to another account.",
       inputSchema: loginInput,
       annotations: { ...WRITE, idempotentHint: true },
     },
@@ -69,12 +69,12 @@ export function registerTools(server: McpServer, api: ApiClient): void {
     {
       title: "Get conference details",
       description:
-        "Read-only. Returns one conference with its accepted talks (speaker, room, time). No login required for published conferences.",
+        "Read-only. Returns one conference with its accepted talks (speaker, room, time). Drafts of the agent account's own conferences are visible too.",
       inputSchema: conferenceIdInput,
       annotations: READ,
     },
     ({ conferenceId }) => run(() =>
-      api.request("GET", `/api/conferences/${encodeURIComponent(conferenceId)}`, { auth: api.hasToken() })),
+      api.request("GET", `/api/conferences/${encodeURIComponent(conferenceId)}`, { auth: "optional" })),
   );
 
   server.registerTool(

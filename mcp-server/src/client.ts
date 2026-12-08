@@ -8,13 +8,24 @@ export class ApiError extends Error {
 export interface RequestOptions {
   query?: Record<string, string | undefined>;
   body?: unknown;
-  /** Send the Bearer token; throws before any request when no token is set. */
-  auth?: boolean;
+  /**
+   * true: the request needs a session (logs in with the configured credentials when there is no token yet,
+   * throws before any request when neither token nor credentials exist).
+   * "optional": send a session when one is available, otherwise call anonymously.
+   */
+  auth?: boolean | "optional";
+}
+
+export interface Credentials {
+  email: string;
+  password: string;
 }
 
 export interface ApiClientOptions {
   baseUrl: string;
   token?: string;
+  /** Dedicated agent account; used to log in lazily and again after a 401. */
+  credentials?: Credentials;
   fetchImpl?: typeof fetch;
 }
 
@@ -43,10 +54,12 @@ export class ApiClient {
   private token: string | undefined;
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly credentials: Credentials | undefined;
 
   constructor(options: ApiClientOptions) {
     this.baseUrl = options.baseUrl;
     this.token = options.token;
+    this.credentials = options.credentials;
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
@@ -58,10 +71,34 @@ export class ApiClient {
     return Boolean(this.token);
   }
 
+  /** Logs in with the configured credentials and keeps the token in memory. */
+  private async loginWithCredentials(): Promise<void> {
+    if (!this.credentials) return;
+    const result = await this.send<{ token: string }>("POST", "/api/auth/login", { body: this.credentials });
+    this.token = result.token;
+  }
+
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     if (options.auth && !this.token) {
-      throw new ApiError("Not authenticated. Call the login tool first or set EVENTPRO_TOKEN.", 401);
+      if (this.credentials) await this.loginWithCredentials();
+      else if (options.auth === true) {
+        throw new ApiError("Not authenticated. Call the login tool or set EVENTPRO_EMAIL and EVENTPRO_PASSWORD (or EVENTPRO_TOKEN).", 401);
+      }
     }
+    try {
+      return await this.send<T>(method, path, options);
+    } catch (error) {
+      // Expired token: log in again once and retry.
+      if (error instanceof ApiError && error.status === 401 && options.auth && this.credentials && this.token) {
+        this.token = undefined;
+        await this.loginWithCredentials();
+        return this.send<T>(method, path, options);
+      }
+      throw error;
+    }
+  }
+
+  private async send<T>(method: string, path: string, options: RequestOptions): Promise<T> {
     const headers: Record<string, string> = {};
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     if (options.auth && this.token) headers.Authorization = `Bearer ${this.token}`;

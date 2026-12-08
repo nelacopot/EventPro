@@ -78,4 +78,59 @@ describe("ApiClient.request", () => {
     const api = new ApiClient({ baseUrl: "http://x", fetchImpl: async () => { throw new TypeError("fetch failed"); } });
     await expect(api.request("GET", "/a")).rejects.toThrow(/Cannot connect/);
   });
+
+  describe("with agent credentials", () => {
+    const credentials = { email: "agent@example.com", password: "pw" };
+
+    it("logs in lazily before the first authenticated request", async () => {
+      const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+        String(url).endsWith("/api/auth/login") ? jsonResponse({ token: "t1" }) : jsonResponse({ ok: true }));
+      const api = new ApiClient({ baseUrl: "http://x", credentials, fetchImpl: fetchImpl as unknown as typeof fetch });
+      await api.request("GET", "/api/statistics/conferences", { auth: true });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      const init = (fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1];
+      expect((init.headers as Record<string, string>).Authorization).toBe("Bearer t1");
+    });
+
+    it("logs in only once for several requests", async () => {
+      const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+        String(url).endsWith("/api/auth/login") ? jsonResponse({ token: "t1" }) : jsonResponse({}));
+      const api = new ApiClient({ baseUrl: "http://x", credentials, fetchImpl: fetchImpl as unknown as typeof fetch });
+      await api.request("GET", "/a", { auth: true });
+      await api.request("GET", "/b", { auth: true });
+      expect(fetchImpl).toHaveBeenCalledTimes(3);
+    });
+
+    it("logs in again once after a 401 and retries", async () => {
+      let logins = 0;
+      const fetchImpl = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        if (String(url).endsWith("/api/auth/login")) { logins += 1; return jsonResponse({ token: `t${logins}` }); }
+        const auth = (init?.headers as Record<string, string>).Authorization;
+        return auth === "Bearer t2" ? jsonResponse({ ok: true }) : jsonResponse({ message: "Invalid token" }, 401);
+      });
+      const api = new ApiClient({ baseUrl: "http://x", credentials, fetchImpl: fetchImpl as unknown as typeof fetch });
+      await expect(api.request("GET", "/a", { auth: true })).resolves.toEqual({ ok: true });
+      expect(logins).toBe(2);
+    });
+
+    it("does not log in for anonymous requests", async () => {
+      const fetchImpl = vi.fn(async () => jsonResponse([]));
+      const api = new ApiClient({ baseUrl: "http://x", credentials, fetchImpl });
+      await api.request("GET", "/api/conferences");
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it("surfaces a failed agent login", async () => {
+      const api = new ApiClient({ baseUrl: "http://x", credentials, fetchImpl: async () => jsonResponse({ message: "Invalid email or password" }, 401) });
+      await expect(api.request("GET", "/a", { auth: true })).rejects.toThrow("Invalid email or password");
+    });
+  });
+
+  it("calls optional-auth requests anonymously when no session exists", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({}));
+    const api = new ApiClient({ baseUrl: "http://x", fetchImpl });
+    await api.request("GET", "/a", { auth: "optional" });
+    const init = (fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
 });

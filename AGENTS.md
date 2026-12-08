@@ -177,4 +177,7 @@ Nastavljeno v `.claude/settings.json`; skripte v `.claude/hooks/`.
   Povezava iz okoljske spremenljivke `EVENTPRO_MCP_DATABASE_URL`. Pisanje v bazo samo prek kode/Prisme.
 - **github** – issueji, PR-ji, CI statusi repozitorija. Token iz `GITHUB_PERSONAL_ACCESS_TOKEN`.
   Ustvarjanje/komentiranje PR-jev in issuejev samo po potrditvi uporabnika.
+- **eventpro** – lasten MCP strežnik (`mcp-server/`, orodja nad REST API-jem backenda). Prijavi se z ločenim
+  računom agenta iz `EVENTPRO_AGENT_EMAIL` / `EVENTPRO_AGENT_PASSWORD`; zahteva `npm run build` v `mcp-server/`
+  in tekoč backend. Za brisanje ali spreminjanje podatkov ga ne uporabljaj brez potrditve uporabnika.
 - Tokenov in gesel nikoli ne zapisuj v `.mcp.json` ali drugo datoteko v repozitoriju.
