@@ -1,7 +1,7 @@
 # AGENTS.md – EventPro
 
 Spletna aplikacija za organizacijo konferenc (vloge ORGANIZER, SPEAKER, ATTENDEE).
-Monorepo z ločenima npm projektoma `frontend/` in `backend/` (ni korenskega `package.json`).
+Monorepo z npm projekti `frontend/`, `backend/` in `mcp-server/` (ni korenskega `package.json`).
 Vsak ukaz zaganjaj v ustrezni podmapi.
 
 ## Ukazi
@@ -23,6 +23,17 @@ npm test                  # Vitest (tests/**/*.test.ts)
 npm run test:coverage     # testi s pokritostjo
 npm run build             # tsc -> dist/
 ```
+
+### MCP strežnik (`cd mcp-server`)
+```bash
+npm ci
+npm run build             # tsc -> dist/ (zagon: node dist/index.js, stdio)
+npm run lint
+npm test                  # Vitest (tests/**/*.test.ts), brez baze in backenda
+```
+Strežnik kliče samo REST API backenda (`EVENTPRO_API_URL`, privzeto `http://localhost:3001`).
+Novo orodje: shema v `src/schemas.ts` (zod), registracija v `src/tools.ts`, test v `tests/`;
+ob novem endpointu posodobi tudi vir `eventpro://docs/api` v `src/resources.ts`.
 
 ### Frontend (`cd frontend`)
 ```bash
@@ -52,6 +63,7 @@ frontend/
   src/components/         # ponovno uporabne komponente
   src/context/            # AuthContext
   src/services/           # klici API-ja in tipi (api.ts, conferences.ts, ...) + *.test.ts
+mcp-server/               # MCP strežnik (tools + resources) nad backend API-jem
 docs/                     # projektna dokumentacija (slovensko)
 .github/workflows/ci-cd.yml  # CI: lint -> test -> build -> deploy (GitHub Pages)
 ```
