@@ -17,6 +17,18 @@
       "headers": {
         "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
       }
+    },
+    "eventpro": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp-server/dist/index.js"
+      ],
+      "env": {
+        "EVENTPRO_API_URL": "${EVENTPRO_API_URL:-http://localhost:3001}",
+        "EVENTPRO_EMAIL": "${EVENTPRO_AGENT_EMAIL}",
+        "EVENTPRO_PASSWORD": "${EVENTPRO_AGENT_PASSWORD}"
+      }
     }
   }
 }
