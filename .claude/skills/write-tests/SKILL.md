@@ -15,7 +15,7 @@ Prisma, Express in `fetch` ne kličemo zares.
 | Frontend | ob kodi: `frontend/src/services/<modul>.test.ts` | `src/**/*.test.ts` |
 
 Pokritost meri samo datoteke iz `coverage.include` v `vitest.config.ts`
-(backend: `src/lib/scheduling.ts`; frontend: `src/services/api.ts`, `conferences.ts`).
+(backend: `src/lib/scheduling.ts`, nove `lib/` datoteke niso vključene; frontend: `src/services/api.ts`, `conferences.ts`).
 Če želiš pokritost za novo datoteko, **predlagaj** spremembo `vitest.config.ts` in počakaj
 na potrditev uporabnika (konfiguracija je zaščitena, glej AGENTS.md).
 

@@ -1,0 +1,32 @@
+.bar-chart-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 170px;
+  overflow-x: auto;
+  padding-top: 4px;
+}
+.bar-chart-col {
+  flex: 1 0 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+.bar-chart-bar {
+  width: 100%;
+  background: #4f46e5;
+  border-radius: 3px 3px 0 0;
+}
+.bar-chart-value {
+  font-size: 0.7rem;
+  color: #475569;
+  min-height: 1em;
+}
+.bar-chart-label {
+  font-size: 0.65rem;
+  color: #64748b;
+  white-space: nowrap;
+  min-height: 1em;
+}

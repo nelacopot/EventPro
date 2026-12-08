@@ -74,12 +74,26 @@ Ne urejaj generiranih map: `dist/`, `coverage/`, `node_modules/`, `uploads/`.
 
 - **Najprej preveri, ali je funkcionalnost (ali njen del) že implementirana.** Dokumentacija
   (`docs/05-…`) ne pove, kaj je že v kodi; del zgodbe lahko že obstaja v backendu ali frontendu.
+- Obstoječe končne točke za statistiko so v `backend/src/routes/statistics.routes.ts` (US-07);
+  razširi jih, ne podvajaj.
 - Preveri z iskanjem po kodi (ključne besede, endpointi v `backend/src/routes/`, strani v
   `frontend/src/pages/`, servisi v `frontend/src/services/`) in po `docs/specs/`.
 - V `spec.md` ali opisu naloge zapiši, kaj že obstaja, kaj manjka in kaj boš spremenil.
   Ne piši podvojene logike; obstoječo razširi ali preoblikuj.
 - Če je zgodba v celoti že implementirana, ustavi se in to sporoči uporabniku, namesto da jo
   ponovno implementiraš.
+
+## Specifikacijski tok (nove funkcionalnosti)
+
+1. `docs/specs/<nnn>-<ime>/spec.md` – kaj že obstaja, kaj manjka, zahteve, sprejemni kriteriji (vzorec: `001-…`).
+2. `plan.md` – tehnični načrt (datoteke, funkcije, tveganja). Če za naslednji korak potrebuješ
+   zaščiteno datoteko (shema, `package.json`, konfiguracija), to zapiši v načrt in vprašaj.
+3. `tasks.md` – naloge s checkboxi; med delom jih odkljukaj.
+4. Implementacija s testi. Agregacije in izračune (štetje po dnevih, deleži, razvrščanje) izloči v čiste
+   funkcije (`backend/src/lib/`, `frontend/src/services/`) in jih testiraj; route handler samo bere iz Prisme.
+5. Grafi: brez nove knjižnice (zahteva spremembo `package.json`); uporabi lasten SVG/CSS (`frontend/src/components/BarChart.tsx`).
+6. Datumi v API-ju so v UTC (`YYYY-MM-DD`); to zapiši v spec. Analitični odgovori vsebujejo samo agregate,
+   nikoli osebnih podatkov (ime, e-pošta, ID uporabnika).
 
 ## Konvencije kodiranja
 
