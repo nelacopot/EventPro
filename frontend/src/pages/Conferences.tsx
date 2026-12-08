@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import {
   conferenceImageUrl, getPublishedConferences, type Conference,
 } from "../services/conferences";
+import { filterConferences, hasActiveConferenceFilters } from "../services/filters";
 import "./Conferences.css";
 
 type SortOption = "upcoming" | "latest" | "title";
@@ -28,6 +29,7 @@ export default function Conferences() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
+  const [date, setDate] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("upcoming");
   const [showPast, setShowPast] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,23 +55,21 @@ export default function Conferences() {
       .sort((a, b) => a.localeCompare(b)), [conferences]);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const now = Date.now();
-    const results = conferences.filter((conference) => {
-      const searchableText = [
-        conference.title, conference.description ?? "", conference.location,
-        conference.organizer?.firstName ?? "", conference.organizer?.lastName ?? "",
-      ].join(" ").toLowerCase();
-      return searchableText.includes(query) &&
-        (!location || conference.location === location) &&
-        (showPast || new Date(conference.endsAt).getTime() >= now);
-    });
+    const results = filterConferences(conferences, { search, location, date, showPast });
     return results.sort((a, b) => {
       if (sortBy === "title") return a.title.localeCompare(b.title);
       if (sortBy === "latest") return new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime();
       return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
     });
-  }, [conferences, search, location, sortBy, showPast]);
+  }, [conferences, search, location, date, sortBy, showPast]);
+
+  const filtersActive = hasActiveConferenceFilters({ search, location, date });
+
+  function resetFilters() {
+    setSearch("");
+    setLocation("");
+    setDate("");
+  }
 
   return (
     <div className="workspace-page explore-page">
@@ -84,9 +84,14 @@ export default function Conferences() {
       <div className="explore-toolbar">
         <label className="explore-search">
           <Search size={18} aria-hidden="true" />
-          <input type="search" placeholder="Search events, organizers, locations..."
-            aria-label="Search conferences" value={search}
+          <input type="search" placeholder="Search by title..."
+            aria-label="Search conferences by title" value={search}
             onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <label className="explore-select-wrap">
+          <CalendarDays size={17} aria-hidden="true" />
+          <input type="date" aria-label="Filter by date" value={date}
+            onChange={(event) => setDate(event.target.value)} />
         </label>
         <label className="explore-select-wrap">
           <MapPin size={17} aria-hidden="true" />
@@ -117,6 +122,9 @@ export default function Conferences() {
             onChange={(event) => setShowPast(event.target.checked)} />
           Show past conferences
         </label>
+        {filtersActive && <button className="secondary-button" type="button" onClick={resetFilters}>
+          Reset filters
+        </button>}
         {!loading && !error && <span>{filtered.length} {filtered.length === 1 ? "conference" : "conferences"} found</span>}
       </div>
 
@@ -128,8 +136,11 @@ export default function Conferences() {
       {!loading && !error && filtered.length === 0 && (
         <div className="empty-state">
           <CalendarDays size={32} />
-          <h3>No conferences found</h3>
-          <p>Try changing your search, location, or past events filter.</p>
+          <h3>No results found</h3>
+          <p>Try changing your search, date, location, or past events filter.</p>
+          {filtersActive && <button className="secondary-button" type="button" onClick={resetFilters}>
+            Reset filters
+          </button>}
         </div>
       )}
 

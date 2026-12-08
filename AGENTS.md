@@ -70,6 +70,17 @@ Ne urejaj generiranih map: `dist/`, `coverage/`, `node_modules/`, `uploads/`.
 - `docs/06-wireframes.md`, `docs/wireframes/*.svg` – pred delom na UI.
 - `docs/specs/<nnn>-<funkcionalnost>/` – specifikacije, plani in naloge za nove funkcionalnosti.
 
+## Pred pisanjem nove funkcionalnosti
+
+- **Najprej preveri, ali je funkcionalnost (ali njen del) že implementirana.** Dokumentacija
+  (`docs/05-…`) ne pove, kaj je že v kodi; del zgodbe lahko že obstaja v backendu ali frontendu.
+- Preveri z iskanjem po kodi (ključne besede, endpointi v `backend/src/routes/`, strani v
+  `frontend/src/pages/`, servisi v `frontend/src/services/`) in po `docs/specs/`.
+- V `spec.md` ali opisu naloge zapiši, kaj že obstaja, kaj manjka in kaj boš spremenil.
+  Ne piši podvojene logike; obstoječo razširi ali preoblikuj.
+- Če je zgodba v celoti že implementirana, ustavi se in to sporoči uporabniku, namesto da jo
+  ponovno implementiraš.
+
 ## Konvencije kodiranja
 
 - TypeScript povsod, ES moduli (`"type": "module"`). V backendu lokalni importi s
@@ -132,3 +143,12 @@ Nastavljeno v `.claude/settings.json`; skripte v `.claude/hooks/`.
     `git reset --hard`, `git clean`, `prisma migrate reset`, `printenv`, `curl`, `wget`.
 - Omejitev ne obhajaj (npr. z drugim ukazom ali skripto). Če je blokirana akcija res potrebna,
   ustavi se in prosi uporabnika, naj jo izvede ali izrecno potrdi.
+
+## MCP strežniki (`.mcp.json`)
+
+- **postgres** – samo branje (read-only transakcije) lokalne baze iz `compose.yaml`. Uporabi ga
+  za pregled sheme in podatkov pri razvoju/razhroščevanju, namesto da bi bral `.env`.
+  Povezava iz okoljske spremenljivke `EVENTPRO_MCP_DATABASE_URL`. Pisanje v bazo samo prek kode/Prisme.
+- **github** – issueji, PR-ji, CI statusi repozitorija. Token iz `GITHUB_PERSONAL_ACCESS_TOKEN`.
+  Ustvarjanje/komentiranje PR-jev in issuejev samo po potrditvi uporabnika.
+- Tokenov in gesel nikoli ne zapisuj v `.mcp.json` ali drugo datoteko v repozitoriju.
