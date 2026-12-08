@@ -3,9 +3,13 @@ import { BarChart3, RefreshCw } from "lucide-react";
 import {
   getStatisticsConferences,
   getConferenceStatistics,
+  getConferenceAnalytics,
+  type ConferenceAnalytics,
   type StatisticsConference,
   type ConferenceStatisticsData,
 } from "../services/statistics";
+import BarChart from "../components/BarChart";
+import { defaultRange, totalCount } from "../services/analytics";
 import "./ConferenceStatistics.css";
 
 export default function ConferenceStatistics() {
@@ -14,6 +18,9 @@ export default function ConferenceStatistics() {
   const [data, setData] = useState<ConferenceStatisticsData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [range, setRange] = useState(() => defaultRange(new Date()));
+  const [analytics, setAnalytics] = useState<ConferenceAnalytics | null>(null);
+  const [analyticsError, setAnalyticsError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -43,6 +50,20 @@ export default function ConferenceStatistics() {
   }, []);
 
   useEffect(() => { void refresh(selectedId); }, [selectedId, refresh]);
+
+  useEffect(() => {
+    if (!selectedId || !range.from || !range.to || range.from > range.to) { setAnalytics(null); return; }
+    let active = true;
+    setAnalyticsError("");
+    getConferenceAnalytics(selectedId, range.from, range.to)
+      .then(result => { if (active) setAnalytics(result); })
+      .catch(err => {
+        if (!active) return;
+        setAnalytics(null);
+        setAnalyticsError(err instanceof Error ? err.message : "Unable to load analytics.");
+      });
+    return () => { active = false; };
+  }, [selectedId, range]);
 
   return (
     <div className="workspace-page statistics-page">
@@ -101,6 +122,50 @@ export default function ConferenceStatistics() {
                   ))}</tbody>
                 </table>
               </div>
+            )}
+          </section>
+
+          <section className="statistics-panel" aria-labelledby="analytics-heading">
+            <h2 id="analytics-heading">Analytics</h2>
+            <div className="statistics-range">
+              <label>From <input type="date" value={range.from} max={range.to} onChange={event => setRange(r => ({ ...r, from: event.target.value }))} /></label>
+              <label>To <input type="date" value={range.to} min={range.from} onChange={event => setRange(r => ({ ...r, to: event.target.value }))} /></label>
+            </div>
+            {range.from > range.to && <p className="statistics-error" role="alert">“From” must not be after “To”.</p>}
+            {analyticsError && <p className="statistics-error" role="alert">{analyticsError}</p>}
+            {analytics && (
+              <>
+                <h3>New registrations per day ({totalCount(analytics.registrationsByDay)})</h3>
+                {totalCount(analytics.registrationsByDay) === 0
+                  ? <p>No registrations in this period.</p>
+                  : <BarChart title="New registrations per day" data={analytics.registrationsByDay} />}
+                <h3>New reservations per day ({totalCount(analytics.reservationsByDay)})</h3>
+                {totalCount(analytics.reservationsByDay) === 0
+                  ? <p>No reservations in this period.</p>
+                  : <BarChart title="New reservations per day" data={analytics.reservationsByDay} />}
+                <h3>Talk occupancy (confirmed reservations / capacity)</h3>
+                {analytics.occupancy.length === 0 ? <p>No accepted talks yet.</p> : (
+                  <ul className="statistics-occupancy-list">
+                    {analytics.occupancy.map(talk => (
+                      <li key={talk.id}>
+                        <span>{talk.title}</span>
+                        <div className="statistics-bar" role="progressbar" aria-label={`${talk.title} occupancy`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, talk.occupancyPercent)}>
+                          <div style={{ width: `${Math.min(100, talk.occupancyPercent)}%` }} />
+                        </div>
+                        <small>{talk.reserved} / {talk.capacity} ({talk.occupancyPercent}%)</small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h3>Most popular talks</h3>
+                {analytics.popularTalks.length === 0 ? <p>No accepted talks yet.</p> : (
+                  <ol className="statistics-popular">
+                    {analytics.popularTalks.slice(0, 10).map(talk => (
+                      <li key={talk.id}><strong>{talk.title}</strong> <span>{talk.reserved} reservations</span></li>
+                    ))}
+                  </ol>
+                )}
+              </>
             )}
           </section>
         </>

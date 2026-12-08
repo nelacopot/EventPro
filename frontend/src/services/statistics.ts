@@ -54,3 +54,31 @@ async function statisticsRequest<T>(path: string): Promise<T> {
 
 export const getStatisticsConferences = () => statisticsRequest<StatisticsConference[]>("/conferences");
 export const getConferenceStatistics = (id: string) => statisticsRequest<ConferenceStatisticsData>(`/conferences/${encodeURIComponent(id)}`);
+
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
+export interface TalkAnalytics {
+  id: string;
+  title: string;
+  capacity: number;
+  reserved: number;
+  occupancyPercent: number;
+}
+
+export interface ConferenceAnalytics {
+  conferenceId: string;
+  from: string;
+  to: string;
+  registrationsByDay: DailyCount[];
+  reservationsByDay: DailyCount[];
+  occupancy: TalkAnalytics[];
+  popularTalks: TalkAnalytics[];
+}
+
+export const getConferenceAnalytics = (id: string, from: string, to: string) =>
+  statisticsRequest<ConferenceAnalytics>(
+    `/conferences/${encodeURIComponent(id)}/analytics?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+  );

@@ -144,3 +144,35 @@
     grid-template-columns: 1fr;
   }
 }
+.statistics-range {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.statistics-range label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.statistics-occupancy-list,
+.statistics-popular {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.statistics-popular {
+  list-style: decimal inside;
+}
+.statistics-popular li span {
+  color: #64748b;
+  margin-left: 8px;
+}
+.statistics-occupancy-list li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 2fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}

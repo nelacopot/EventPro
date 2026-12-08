@@ -37,6 +37,14 @@ Sledi vrstnemu redu. Vsak korak preveri, preden greš na naslednjega.
 9. Netrivialno logiko (izračuni, preverjanje konfliktov, kapacitete) izloči v čisto funkcijo v
    `backend/src/lib/<ime>.ts`, da jo lahko testiraš brez baze.
 
+### Analitične / agregacijske končne točke
+- Prisma naj vrne samo potrebne stolpce (npr. `select: { createdAt: true }`), štetje po dnevih pa
+  naj naredi čista funkcija v `lib/` (primer: `backend/src/lib/analytics.ts`).
+- Obdobje (`from`/`to`) validiraj (oblika, `from <= to`, zgornja meja) in dokumentiraj časovno cono (UTC).
+- Odgovor brez osebnih podatkov; poizvedba vedno omejena z `organizerId` prijavljenega uporabnika.
+- Opomba: nekatere obstoječe rute (npr. `statistics.routes.ts`) uporabljajo inline preverjanje vloge
+  namesto `getUser`/`handleError`; ob razširitvi sledi vzorcu datoteke, ki jo urejaš.
+
 ## 4. Poveži frontend
 - V `frontend/src/services/<domena>.ts` dodaj tipiziran klic (vzorec v `talks.ts`):
   URL iz `API_URL`, token iz `sessionStorage` (`eventpro_token`) v glavi
