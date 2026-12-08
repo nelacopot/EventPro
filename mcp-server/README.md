@@ -75,9 +75,39 @@ Strežnik je že v [`.mcp.json`](../.mcp.json) (projektni obseg):
 }
 ```
 
-Če si strežnik dodala še z `claude mcp add eventpro -- node mcp-server/dist/index.js`, ima ta lokalni vnos
-prednost pred `.mcp.json` in nima poverilnic; odstrani ga z `claude mcp remove eventpro`.
 Ročni pregled orodij: `npx @modelcontextprotocol/inspector node mcp-server/dist/index.js`.
+
+## Uporaba strežnika
+
+1. **Priprava (enkrat):** zaženi bazo in backend, v `mcp-server/` izvedi `npm ci && npm run build`
+   in nastavi `EVENTPRO_AGENT_EMAIL` / `EVENTPRO_AGENT_PASSWORD` (glej zgoraj).
+2. **Zagon agenta:** v korenu repozitorija zaženi Claude Code (po nastavitvi spremenljivk ga znova zaženi,
+   da jih prebere). Ob prvem odprtju projekta potrdi projektni strežnik `eventpro`. Ukaz `/mcp` pokaže
+   stanje; `eventpro` mora biti `connected` in imeti 7 orodij.
+3. **Naloge agentu:** opiši cilj v naravnem jeziku, agent sam izbere orodja in jih veriži (npr. `id`
+   iz `create_conference` uporabi v `get_conference_statistics`). Orodja so v Claude Code vidna kot
+   `mcp__eventpro__<ime>`. Viri se dodajo v pogovor z `@eventpro:eventpro://docs/data-model`.
+4. **Zamenjava vloge:** račun agenta ima eno vlogo (npr. ORGANIZER). Za drugo vlogo agentu naroči, naj
+   pokliče `login` z drugim računom; ta velja do ponovnega zagona strežnika.
+
+Primeri ukazov agentu:
+
+| Cilj | Primer ukaza | Uporabljena orodja |
+|---|---|---|
+| Pregled dogodkov | "Prikaži objavljene dogodke v Ljubljani v marcu 2027." | `list_conferences` |
+| Podrobnosti | "Kaj je na sporedu dogodka <id>?" | `get_conference` |
+| Nov dogodek | "Ustvari osnutek dogodka 'X' v Mariboru, 100 mest, 1.–2. 6. 2027." | `create_conference` |
+| Zasedenost | "Koliko prostih mest ima moj dogodek <id>?" | `get_conference_statistics` |
+| Predlog predavanja | "Oddaj predlog predavanja 'Y' na dogodek <id>." (račun SPEAKER) | `login`, `submit_talk_proposal` |
+| Prijava | "Prijavi me na dogodek <id>." (račun ATTENDEE) | `login`, `register_for_conference` |
+
+Če orodje vrne napako (`isError`), agent dobi sporočilo backenda (npr. 403 pri napačni vlogi, 409 pri polnem
+dogodku). Pogoste težave:
+
+- `Not authenticated`: spremenljivki `EVENTPRO_AGENT_EMAIL` / `EVENTPRO_AGENT_PASSWORD` nista nastavljeni
+  v okolju, iz katerega je zagnan agent, ali pa pokliči `login`.
+- `eventpro` ni povezan: preveri, da obstaja `mcp-server/dist/index.js` (`npm run build`).
+- Povezava zavrnjena: backend ne teče na `EVENTPRO_API_URL`.
 
 ## Primer uporabe z agentom
 
@@ -99,5 +129,3 @@ AGENT: The new conference "MCP Demo Conference" (Ljubljana) has the id 2c1cf29d-
        Its occupancy statistics show 0 registered out of a capacity of 50, so all 50 seats are available.
 ```
 
-Agent se ni klical `login`: strežnik se je prijavil sam z računom agenta. Drugo orodje je uporabilo
-`id` iz odgovora prvega. Ustvarjen osnutek ostane v lokalni bazi (lahko ga izbrišeš v aplikaciji).
