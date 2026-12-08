@@ -176,6 +176,35 @@ Razvojne naloge spremljamo v GitHub Projects s Kanban stolpci:
 
 GitHub Issues vsebujejo opise nalog, povezave z uporabniškimi zgodbami in pogoje sprejemljivosti.
 
+## Agentno programiranje
+
+### Izbrano orodje in zagon
+
+Pri razvoju uporabljamo **Claude Code** (razširitev za VS Code oz. CLI). Agenta zaženemo v korenski mapi projekta:
+
+```bash
+cd EventPro
+claude
+```
+
+Claude Code ob zagonu samodejno prebere `CLAUDE.md` (ta vključuje `AGENTS.md`), naloži nastavitve iz `.claude/settings.json`, hooke in skillse. Pred delom mora biti zagnana baza (`docker compose up -d database`) in pripravljen `backend/.env`.
+
+Skill pokličemo z `/<ime-skilla>`, npr. `/add-api-endpoint` ali `/write-tests`.
+
+### Pregled datotek za agenta
+
+| Datoteka / mapa | Namen |
+| --- | --- |
+| `CLAUDE.md` | Vstopna točka za Claude Code; samo vključi `AGENTS.md`. |
+| `AGENTS.md` | Navodila za agenta: ukazi, struktura projekta, konvencije kodiranja, pravila pred oddajo, stvari, ki jih ni dovoljeno spreminjati brez potrditve. |
+| `.claude/settings.json` | Skupne nastavitve: dovoljenja (`allow` / `ask` / `deny`) in registracija hookov. |
+| `.claude/settings.local.json` | Lokalne nastavitve posameznega razvijalca. |
+| `.claude/hooks/lint-changed-file.mjs` | PostToolUse hook: po `Edit`/`Write` zažene `eslint --fix` na spremenjeni datoteki in agentu vrne preostale napake. |
+| `.claude/hooks/guard-bash.mjs` | PreToolUse hook: blokira nevarne ukaze (`rm -rf`, `git push --force`, push na `main`, ukazi, ki brišejo bazo ali berejo `.env`). |
+| `.claude/skills/add-api-endpoint/` | Skill za dodajanje REST endpointa (Express + Prisma + zod) in povezavo s frontend servisom; vsebuje predlogo `route.template.ts`. |
+| `.claude/skills/write-tests/` | Skill za pisanje Vitest testov; vsebuje predlogo `example.test.ts`. |
+| `docs/` | Dokumentacija, ki jo agent prebere pred spremembami (uporabniške zgodbe, podatkovni model, ADR-ji). |
+
 ## Dokumentacija
 
 - [Zasnova rešitve](docs/01-zasnova-resitve.md)
